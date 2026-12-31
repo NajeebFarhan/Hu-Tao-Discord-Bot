@@ -6,8 +6,7 @@ import discord
 
 from agent.libs.chatbot_answer import chatbot_answer
 from libs.logger import log_command_error
-from libs.carousel import CarouselView
-from libs.smart_chunk import smart_chunk
+from libs.send_response import send_response
 
 
 # Configuration
@@ -34,8 +33,8 @@ async def get_reference(ctx: commands.Context) -> discord.Message | None:
 
     except (discord.NotFound, discord.Forbidden, discord.HTTPException):
         return None
-        
 
+        
 
 @commands.command()
 async def chat(ctx: commands.Context, attachments: commands.Greedy[discord.Attachment]) -> None:
@@ -71,35 +70,21 @@ async def chat(ctx: commands.Context, attachments: commands.Greedy[discord.Attac
                     attachments
                 )
              
-        # Strip leading/trailing whitespace from the answer   
-        answer = (answer or "").strip()
-
-        if not answer:
-            await ctx.reply(
-                "I couldn't generate a response. Try again!",
-                mention_author=False
-            )
-            return
+        await send_response(ctx, answer)
         
-        # Split the answer into chunks that fit within Discord's message limit   
-        message_parts = smart_chunk(answer)
+    except discord.Forbidden:
+        await ctx.reply(
+            "I don't have permission to respond here.",
+            mention_author=False
+        )
 
-        if len(message_parts) == 1:
-            await ctx.reply(message_parts[0], mention_author=False)
+    except discord.HTTPException as e:
+        log_command_error(ctx, e)
 
-        # If the answer is too long, use a carousel view to display it in multiple messages
-        else:
-            view = CarouselView(message_parts, ctx.author.id)
-            content = f"{message_parts[0]}\n\n-# Page 1/{len(message_parts)}"
-            # disable prev initially
-            view.prev_button.disabled = True
-
-            await ctx.reply(
-                content=content,
-                view=view,
-                mention_author=False
-            )
-        
     except Exception as e:
         log_command_error(ctx, e)
-        await ctx.reply("Something went wrong", mention_author=False)
+
+        await ctx.reply(
+            "Something went wrong while processing your request.",
+            mention_author=False
+        )
