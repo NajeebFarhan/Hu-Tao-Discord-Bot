@@ -20,6 +20,7 @@ checkpointer = SqliteSaver(conn)
 
 model = ChatOllama(
     model="qwen3.5:4b",
+    num_ctx=8192,
     num_predict=2000,
     temperature=0,
     keep_alive=os.getenv("OLLAMA_KEEP_ALIVE", "30m"),

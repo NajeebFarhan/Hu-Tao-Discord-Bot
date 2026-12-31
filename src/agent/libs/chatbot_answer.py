@@ -77,6 +77,17 @@ def chatbot_answer(
         },
         context=Context(user_id, prompt, attachments),
     )
+    
+    # Debugging
+    # print("\n========== LANGGRAPH DEBUG ==========")
+
+    # for i, msg in enumerate(result.get("messages", [])):
+    #     print(f"\nMessage {i}")
+    #     print("Type:", type(msg).__name__)
+    #     print("Content:", repr(msg.content))
+    #     print("Tool calls:", getattr(msg, "tool_calls", None))
+
+    # print("=====================================\n")
 
     # Extract the final response.
     answer = result["messages"][-1].content

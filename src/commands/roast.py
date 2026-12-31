@@ -52,14 +52,25 @@ async def roast(
             answer = await asyncio.to_thread(
                 chatbot_answer,
                 prompt,
-                ctx.author.id,
+                f"{ctx.author.id}:roast",
                 []
             )
 
         await send_response(ctx, answer)
 
-    except Exception as e:
-        log_command_error(ctx, e)
+    # except Exception as e:
+    #     log_command_error(ctx, e)
+
+    #     await ctx.reply(
+    #         "My roasting skills seem to be malfunctioning. Try again!",
+    #         mention_author=False
+    #     )
+    except Exception:
+        import traceback
+
+        print("\n========== ROAST COMMAND ERROR ==========")
+        traceback.print_exc()
+        print("=========================================\n")
 
         await ctx.reply(
             "My roasting skills seem to be malfunctioning. Try again!",
