@@ -1,9 +1,13 @@
 import discord
 from discord.ext import commands
+
 import logging
+from pathlib import Path
+from datetime import datetime
+
 from dotenv import load_dotenv
 import os
-from datetime import datetime
+
 from libs.chat_channel import ChatChannel
 
 load_dotenv()
@@ -12,10 +16,36 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 BOT_PREFIX = os.environ["BOT_PREFIX"]
 
 
-os.makedirs("logs", exist_ok=True)
-log_filename = datetime.now().strftime("logs/%Y-%m-%d_%H-%M-%S.log")
+# Logging configuration
+LOG_DIR = Path("logs")
+MAX_LOGS = 10
 
-handler = logging.FileHandler(filename=log_filename, encoding='utf-8', mode='w')
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def cleanup_logs() -> None:
+    """Keep only the 10 most recent log files."""
+    log_files = sorted(
+        LOG_DIR.glob("*.log"),
+        key=lambda file: file.stat().st_mtime,
+        reverse=True
+    )
+
+    for old_log in log_files[MAX_LOGS:]:
+        old_log.unlink()
+
+
+# Remove old logs before creating a new one
+cleanup_logs()
+
+# Create a new log file
+log_filename = LOG_DIR / datetime.now().strftime("%Y-%m-%d_%H-%M-%S.log")
+
+handler = logging.FileHandler(
+    filename=log_filename,
+    encoding="utf-8",
+    mode="w"
+)
 
 
 intents = discord.Intents.default()
