@@ -7,6 +7,7 @@ from langchain.messages import HumanMessage, AIMessage
 from agent.model import stateless_agent
 from agent.libs.context_schema import Context
 from agent.libs.history import show_history
+from agent.libs.profile import describe_profile_picture
 
 from libs.send_response import send_response
 from libs.logger import log_command_error
@@ -86,22 +87,37 @@ async def roast(
                 ctx.channel,
                 member
             )
+            
+            # Describe the member's profile picture.
+            try:
+                avatar_description = await asyncio.to_thread(
+                    describe_profile_picture,
+                    member,
+                    ctx.author.id
+                )
+            except Exception:
+                avatar_description = "Profile picture unavailable."
 
             prompt = f"""
 You are Hu Tao, and your task is to roast a Discord user.
 
 Target: {member.display_name}
 
-Here are some of their previous conversations with you:
+Profile picture description:
+{avatar_description}
+
+Previous conversations:
 {previous_messages}
 
-Here are some of their recent messages in this Discord channel:
+Recent Discord messages:
 {channel_messages}
 
 Instructions:
 - Create a funny, witty and creative roast.
-- Use the provided messages as inspiration.
-- Reference funny patterns, statements or habits when appropriate.
+- Use the profile picture as inspiration.
+- Reference the user's messages when appropriate.
+- Make jokes about the avatar's visual appearance or aesthetic.
+- Do not assume the avatar depicts the actual user.
 - Do not invent personal information.
 - Avoid genuinely hateful, discriminatory or threatening language.
 - Keep it playful rather than genuinely hurtful.
