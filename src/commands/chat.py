@@ -44,18 +44,23 @@ async def chat(ctx: commands.Context, attachments: commands.Greedy[discord.Attac
     
     text = ctx.message.content.removeprefix((ctx.prefix or "") + "chat")
     
-    if not text:
-        return
-    
-    # Get the message being replied to, if any
+    # Check if the command is a reply to another message
     ref_message = await get_reference(ctx)
-    
-    # If there is a referenced message, append its content and attachments to the current message's content and attachments
+
+    # If the command is a reply, append the referenced message's content and attachments to the current context. 
     if ref_message:
         if ref_message.content:
             text = f"{text}\n\n{ref_message.content}"
-        
+
         attachments.extend(ref_message.attachments)
+
+    # If there's no text and no attachments, prompt the user for input.
+    if not text.strip() and not attachments:
+        await ctx.reply(
+            "What would you like to talk about?",
+            mention_author=False
+        )
+        return
 
     try:
         async with ctx.typing():
