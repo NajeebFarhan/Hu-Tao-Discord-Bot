@@ -88,7 +88,7 @@ Instructions:
             return answer.strip()
 
         if isinstance(answer, list):
-            description = "".join(
+            description = "\n".join(
                 block["text"]
                 for block in answer
                 if isinstance(block, dict)

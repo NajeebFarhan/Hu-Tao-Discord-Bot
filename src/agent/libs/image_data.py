@@ -4,7 +4,7 @@ from io import BytesIO
 from PIL import Image
 
 def image_url_to_data_url(url: str) -> str:
-    response = requests.get(url)
+    response = requests.get(url, timeout=15)
     response.raise_for_status()
 
     # load image regardless of format (including AVIF)
