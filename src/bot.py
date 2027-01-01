@@ -64,12 +64,17 @@ async def on_ready() -> None:
 async def on_connect() -> None:
     print("Connected to Discord")
     
+@bot.event
+async def setup_hook():
+    synced = await bot.tree.sync()
+    print(f"Synced {len(synced)} application commands.")
+    
 
 from commands import COMMANDS
 
 for cmm in COMMANDS:
     bot.add_command(cmm)
-
+    
  
 if __name__ == "__main__":
     bot.run(BOT_TOKEN, log_handler=handler)
