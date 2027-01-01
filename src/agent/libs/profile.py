@@ -1,4 +1,3 @@
-
 import logging
 
 import discord
@@ -70,11 +69,7 @@ Instructions:
 
         result = stateless_agent.invoke(
             {"messages": [message]},
-            context=Context(
-                requester_id,
-                prompt,
-                []
-            ),
+            context=Context(requester_id, prompt, []),
         )
 
         messages = result.get("messages", [])
@@ -91,8 +86,7 @@ Instructions:
             description = "\n".join(
                 block["text"]
                 for block in answer
-                if isinstance(block, dict)
-                and block.get("type") == "text"
+                if isinstance(block, dict) and block.get("type") == "text"
             ).strip()
 
             if description:

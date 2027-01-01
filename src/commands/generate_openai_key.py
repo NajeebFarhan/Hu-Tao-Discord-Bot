@@ -21,7 +21,6 @@ fake_keys = [
     "sk-prod-battery-low-energy",
     "sk-live-please-stand-up",
     "sk-prod-reality-check-needed",
-
     "sk-prod-no-rizz-detected",
     "sk-live-zero-aura-build",
     "sk-prod-delulu-mode-enabled",
@@ -32,7 +31,6 @@ fake_keys = [
     "sk-dev-brainrot-v3",
     "sk-prod-npc-dialogue-loop",
     "sk-live-aura-farming-failed",
-
     # "sk-live-404-social-skills",
     # "sk-prod-outside-not-found",
     # "sk-dev-try-again-tomorrow",
@@ -43,7 +41,6 @@ fake_keys = [
     # "sk-dev-error-just-vibing",
     # "sk-live-procrastination-pro",
     # "sk-prod-weekend-when",
-
     "sk-live-skibidi-rizz-pro-max",
     "sk-prod-ohio-final-boss",
     "sk-live-rizz-training-failed",
@@ -54,7 +51,6 @@ fake_keys = [
     "sk-prod-vibes-not-found",
     "sk-live-lagging-in-real-life",
     "sk-dev-too-much-internet",
-
     # "sk-prod-almost-productivity",
     # "sk-live-focus-mode-failed",
     # "sk-dev-potential-loading",
@@ -65,7 +61,6 @@ fake_keys = [
     # "sk-dev-glowup-pending",
     # "sk-prod-future-op-build",
     # "sk-live-upgrade-yourself",
-
     "sk-prod-npc-energy-detected",
     "sk-live-background-character-mode",
     "sk-dev-cutscene-skipped",
@@ -76,7 +71,6 @@ fake_keys = [
     "sk-live-story-arc-loading",
     "sk-dev-main-quest-ignored",
     "sk-prod-level-up-pending",
-
     "sk-live-bing-chilling-energy",
     "sk-prod-ohio-certified",
     "sk-dev-sus-level-max",
@@ -87,7 +81,6 @@ fake_keys = [
     "sk-prod-cringe-detected",
     "sk-dev-based-but-lost",
     "sk-live-mid-response-generated",
-
     # "sk-prod-low-motivation-build",
     # "sk-live-brain-loading",
     # "sk-dev-memory-leak-energy",
@@ -98,7 +91,6 @@ fake_keys = [
     # "sk-live-buffering-reality",
     # "sk-dev-existential-lag",
     # "sk-prod-consciousness-beta",
-
     # "sk-live-too-many-thoughts",
     # "sk-prod-not-enough-sleep",
     # "sk-dev-monday-again",
@@ -109,7 +101,6 @@ fake_keys = [
     # "sk-prod-alarm-snoozed-v7",
     # "sk-dev-five-more-minutes",
     # "sk-live-running-on-coffee",
-
     # "sk-prod-chaos-engine-enabled",
     # "sk-live-random-thought-generator",
     # "sk-dev-unexpected-behavior",
@@ -120,7 +111,6 @@ fake_keys = [
     # "sk-live-debugging-life",
     # "sk-dev-reality-runtime-error",
     # "sk-prod-simulation-suspected",
-
     # "sk-live-fake-it-till-working",
     # "sk-prod-confidence-overflow",
     # "sk-dev-overthinking-v5",
@@ -136,10 +126,10 @@ fake_keys = [
 
 @commands.command(name="gengptkey")
 async def gen_openai_key(ctx: commands.Context):
-    
-    if datetime.now().strftime("%m-%d") != "04-01": # Only run when it's April 1st
+
+    if datetime.now().strftime("%m-%d") != "04-01":  # Only run when it's April 1st
         return
-    
+
     # Step 1 — initial message
     msg = await ctx.reply("🔐 Generating OpenAI API key...", mention_author=False)
 
@@ -152,11 +142,8 @@ async def gen_openai_key(ctx: commands.Context):
     # Step 4 — DM the user
     try:
         dm_channel = await ctx.author.create_dm()
-            
-        await dm_channel.send(
-            f"🔑 **Your OpenAI API key:**\n\n"
-            f"`{fake_key}`"
-        )
+
+        await dm_channel.send(f"🔑 **Your OpenAI API key:**\n\n`{fake_key}`")
 
         # Step 5 — confirm in server
         await msg.edit(
@@ -165,9 +152,11 @@ async def gen_openai_key(ctx: commands.Context):
                 "⚠️ Keep your API key secure. Do not share it publicly."
             )
         )
-        
+
         await asyncio.sleep(5)
-        await dm_channel.send("https://tenor.com/view/rickroll-roll-rick-never-gonna-give-you-up-never-gonna-gif-22954713")
+        await dm_channel.send(
+            "https://tenor.com/view/rickroll-roll-rick-never-gonna-give-you-up-never-gonna-gif-22954713"
+        )
 
     except discord.Forbidden:
         await msg.edit(

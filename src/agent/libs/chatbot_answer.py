@@ -76,7 +76,7 @@
 #         },
 #         context=Context(user_id, prompt, attachments),
 #     )
-    
+
 #     # Debugging
 #     # print("\n========== LANGGRAPH DEBUG ==========")
 
@@ -183,12 +183,7 @@ def rollback_checkpoint(config: dict, previous_ids: set[str]) -> None:
 
     agent.update_state(
         config,
-        {
-            "messages": [
-                RemoveMessage(id=message_id)
-                for message_id in new_message_ids
-            ]
-        }
+        {"messages": [RemoveMessage(id=message_id) for message_id in new_message_ids]},
     )
 
 
@@ -207,14 +202,17 @@ def chatbot_answer(
     content = []
 
     if prompt.strip():
-        content.append({
-            "type": "text",
-            "text": prompt,
-        })
+        content.append(
+            {
+                "type": "text",
+                "text": prompt,
+            }
+        )
 
     for attachment in attachments:
-
-        if not attachment.content_type or not attachment.content_type.startswith("image/"):
+        if not attachment.content_type or not attachment.content_type.startswith(
+            "image/"
+        ):
             continue
 
         if attachment.size > 10 * 1024 * 1024:
@@ -223,15 +221,16 @@ def chatbot_answer(
         try:
             image_data = image_url_to_data_url(attachment.url)
 
-            content.append({
-                "type": "image_url",
-                "image_url": image_data,
-            })
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": image_data,
+                }
+            )
 
         except Exception:
             logger.exception(
-                "Failed to process image attachment: %s",
-                attachment.filename
+                "Failed to process image attachment: %s", attachment.filename
             )
 
     if not content:
@@ -247,26 +246,17 @@ def chatbot_answer(
 
     # Prevent concurrent modifications to the same conversation.
     with get_user_lock(user_id):
-
         # Save the IDs of messages already in the conversation.
         previous_state = agent.get_state(config)
         previous_messages = previous_state.values.get("messages", [])
 
-        previous_ids = {
-            message.id
-            for message in previous_messages
-            if message.id
-        }
+        previous_ids = {message.id for message in previous_messages if message.id}
 
         try:
             result = agent.invoke(
                 {"messages": [message]},
                 config=config,
-                context=Context(
-                    user_id,
-                    prompt,
-                    list(attachments)
-                ),
+                context=Context(user_id, prompt, list(attachments)),
             )
 
             messages = result.get("messages", [])
@@ -277,9 +267,7 @@ def chatbot_answer(
             final_message = messages[-1]
 
             if not isinstance(final_message, AIMessage):
-                raise RuntimeError(
-                    "Agent did not finish with an AI response."
-                )
+                raise RuntimeError("Agent did not finish with an AI response.")
 
             return extract_answer(final_message)
 
@@ -287,17 +275,13 @@ def chatbot_answer(
             logger.exception(
                 "Agent invocation failed for user %s. "
                 "Rolling back conversation changes.",
-                user_id
+                user_id,
             )
 
             try:
                 rollback_checkpoint(config, previous_ids)
 
             except Exception:
-                logger.exception(
-                    "Failed to rollback checkpoint for user %s.",
-                    user_id
-                )
+                logger.exception("Failed to rollback checkpoint for user %s.", user_id)
 
             raise
-

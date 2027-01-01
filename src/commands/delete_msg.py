@@ -6,22 +6,24 @@ import os
 @commands.command()
 async def deletechat(ctx: commands.Context, n: int | None = None) -> None:
     bot: commands.Bot = ctx.bot
-    
+
     if n and n <= 0:
-        await ctx.reply(f"Sorry, it's nto possible to delete{n} messages", mention_author=False)
+        await ctx.reply(
+            f"Sorry, it's nto possible to delete{n} messages", mention_author=False
+        )
         return
-    
+
     if n:
         warning = f"**Are you sure you want to delete your last {'message' if n == 1 else f'{n} messages'} from the chat history? To confirm:**\n"
     else:
         warning = "**Are you sure you want to delete your entire chat history? To confirm:**\n"
-        
+
     confirmation_msg_ref = await ctx.reply(
-            f"{warning}"
-            "# Reply `yes` to this message\n"
-            "-# (note: reply this message, sending plain message witout replying will not do anything)"
-        )
-    
+        f"{warning}"
+        "# Reply `yes` to this message\n"
+        "-# (note: reply this message, sending plain message witout replying will not do anything)"
+    )
+
     def check(m):
         return (
             m.reference
@@ -36,16 +38,20 @@ async def deletechat(ctx: commands.Context, n: int | None = None) -> None:
             try:
                 if not n:
                     clear_chat(ctx.author.id)
-                    await ctx.reply("Your chat history has been deleted")    
-                elif n > 0: 
+                    await ctx.reply("Your chat history has been deleted")
+                elif n > 0:
                     clear_n_chat(ctx.author.id, n)
-                    await ctx.reply(f"Your last {n if n > 1 else ''} {'messages have' if n > 1 else 'message has'} been deleted")
-        
+                    await ctx.reply(
+                        f"Your last {n if n > 1 else ''} {'messages have' if n > 1 else 'message has'} been deleted"
+                    )
+
             except:
-                await ctx.reply("Something went wrong. Your chat history is not deleted")
+                await ctx.reply(
+                    "Something went wrong. Your chat history is not deleted"
+                )
         else:
             await ctx.reply("Incorrect response. This action has been aborted")
-            
+
     except:
         await ctx.reply("Timeout! Your chat history is not deleted")
 
@@ -61,7 +67,6 @@ async def deleteall(ctx: commands.Context) -> None:
         f"Type the text below to confirm nuking the entire chat database: \n{DANGER_TEXT}"
     )
 
-
     def check(m):
         return (
             m.reference
@@ -76,7 +81,11 @@ async def deleteall(ctx: commands.Context) -> None:
             os.remove("memory/agent_memory.db")
             await ctx.reply("The whole database has been nuked")
         else:
-            await ctx.reply("Ehh! Wrong text, the database is not deleted and the chats are still safe")
-            
+            await ctx.reply(
+                "Ehh! Wrong text, the database is not deleted and the chats are still safe"
+            )
+
     except:
-        await ctx.reply("Timeout! The database is not deleted and all the chats are still safe")
+        await ctx.reply(
+            "Timeout! The database is not deleted and all the chats are still safe"
+        )

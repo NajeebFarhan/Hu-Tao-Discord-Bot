@@ -23,7 +23,6 @@ async def get_member_messages(
     messages = []
 
     async for message in channel.history(limit=limit):
-
         if message.author.id != member.id:
             continue
 
@@ -53,46 +52,32 @@ def get_previous_messages(member_id: int) -> list[str]:
     return messages[-15:]
 
 
-@commands.hybrid_command(
-    name="fortune",
-    description="Let Hu Tao reveal your fortune!"
-)
-async def fortune(
-    ctx: commands.Context,
-    member: discord.Member | None = None
-) -> None:
+@commands.hybrid_command(name="fortune", description="Let Hu Tao reveal your fortune!")
+async def fortune(ctx: commands.Context, member: discord.Member | None = None) -> None:
 
     if member is None:
         member = ctx.author
 
     if member.bot:
         await ctx.reply(
-            "Even I cannot read the future of another bot!",
-            mention_author=False
+            "Even I cannot read the future of another bot!", mention_author=False
         )
         return
 
     try:
         async with ctx.typing():
-
             # Retrieve the target's previous conversations with Hu Tao.
             previous_messages = await asyncio.to_thread(
-                get_previous_messages,
-                member.id
+                get_previous_messages, member.id
             )
 
             # Retrieve the target's recent messages in this channel.
-            channel_messages = await get_member_messages(
-                ctx.channel,
-                member
-            )
+            channel_messages = await get_member_messages(ctx.channel, member)
 
             # Analyse the target's profile picture.
             try:
                 avatar_description = await asyncio.to_thread(
-                    describe_profile_picture,
-                    member,
-                    ctx.author.id
+                    describe_profile_picture, member, ctx.author.id
                 )
             except Exception:
                 avatar_description = "Profile picture unavailable."
@@ -147,16 +132,8 @@ Return only the fortune reading.
 
             result = await asyncio.to_thread(
                 stateless_agent.invoke,
-                {
-                    "messages": [
-                        HumanMessage(content=prompt)
-                    ]
-                },
-                context=Context(
-                    ctx.author.id,
-                    prompt,
-                    []
-                )
+                {"messages": [HumanMessage(content=prompt)]},
+                context=Context(ctx.author.id, prompt, []),
             )
 
             messages = result.get("messages", [])
@@ -176,5 +153,5 @@ Return only the fortune reading.
 
         await ctx.reply(
             "The spirits are currently unavailable. Try again later!",
-            mention_author=False
+            mention_author=False,
         )

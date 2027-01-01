@@ -23,7 +23,6 @@ async def get_member_messages(
     messages = []
 
     async for message in channel.history(limit=limit):
-
         if message.author.id != member.id:
             continue
 
@@ -53,14 +52,8 @@ def get_previous_ai_messages(member_id: int) -> list[str]:
     return messages[-10:]
 
 
-@commands.hybrid_command(
-    name="roast",
-    description="Let Hu Tao roast someone!"
-)
-async def roast(
-    ctx: commands.Context,
-    member: discord.Member | None = None
-) -> None:
+@commands.hybrid_command(name="roast", description="Let Hu Tao roast someone!")
+async def roast(ctx: commands.Context, member: discord.Member | None = None) -> None:
 
     # Default to the command invoker.
     if member is None:
@@ -68,32 +61,24 @@ async def roast(
 
     if member.bot:
         await ctx.reply(
-            "I don't roast fellow bots. Pick a human!",
-            mention_author=False
+            "I don't roast fellow bots. Pick a human!", mention_author=False
         )
         return
 
     try:
         async with ctx.typing():
-
             # Retrieve previous AI conversation history.
             previous_messages = await asyncio.to_thread(
-                get_previous_ai_messages,
-                member.id
+                get_previous_ai_messages, member.id
             )
 
             # Retrieve recent Discord channel messages.
-            channel_messages = await get_member_messages(
-                ctx.channel,
-                member
-            )
-            
+            channel_messages = await get_member_messages(ctx.channel, member)
+
             # Describe the member's profile picture.
             try:
                 avatar_description = await asyncio.to_thread(
-                    describe_profile_picture,
-                    member,
-                    ctx.author.id
+                    describe_profile_picture, member, ctx.author.id
                 )
             except Exception:
                 avatar_description = "Profile picture unavailable."
@@ -129,16 +114,8 @@ If there isn't enough information, create a generic roast.
 
             result = await asyncio.to_thread(
                 stateless_agent.invoke,
-                {
-                    "messages": [
-                        HumanMessage(content=prompt)
-                    ]
-                },
-                context=Context(
-                    ctx.author.id,
-                    prompt,
-                    []
-                )
+                {"messages": [HumanMessage(content=prompt)]},
+                context=Context(ctx.author.id, prompt, []),
             )
 
             messages = result.get("messages", [])
@@ -158,5 +135,5 @@ If there isn't enough information, create a generic roast.
 
         await ctx.reply(
             "My roasting skills seem to be malfunctioning. Try again!",
-            mention_author=False
+            mention_author=False,
         )
