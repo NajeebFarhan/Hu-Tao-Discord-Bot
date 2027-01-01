@@ -40,10 +40,19 @@ SYSTEM_PROMPT = "\n".join([
 ])
 
 
+# Persistent agent: normal conversations
 agent = create_agent(
     model=model,
     tools=TOOLS,
     system_prompt=SYSTEM_PROMPT,
     checkpointer=checkpointer,
+    context_schema=Context,
+)
+
+# Stateless agent: temporary interactions
+stateless_agent = create_agent(
+    model=model,
+    tools=TOOLS,
+    system_prompt=SYSTEM_PROMPT,
     context_schema=Context,
 )
