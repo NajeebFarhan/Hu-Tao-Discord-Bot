@@ -1,6 +1,6 @@
 from discord.ext import commands
 from .test import test
-from .chat import chat, chat_slash
+from .chat import chat
 from .roast import roast
 from .fortune import fortune
 from .ping import ping
@@ -39,4 +39,4 @@ COMMANDS: list[commands.Command] = [
     remote_reaction,
 ]
 
-SLASH_COMMANDS: list[commands.Command] = [chat_slash]
+SLASH_COMMANDS: list[commands.Command] = []

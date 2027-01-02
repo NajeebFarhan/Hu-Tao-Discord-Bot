@@ -87,28 +87,28 @@ async def chat(
         )
 
 
-@app_commands.command(name="chat", description="Chat with Hu Tao using a text prompt.")
-@app_commands.describe(prompt="What would you like to talk about?")
-async def chat_slash(interaction: discord.Interaction, prompt: str) -> None:
-    """Text-only slash command for chatting with Hu Tao."""
+# @app_commands.command(name="chat", description="Chat with Hu Tao using a text prompt.")
+# @app_commands.describe(prompt="What would you like to talk about?")
+# async def chat_slash(interaction: discord.Interaction, prompt: str) -> None:
+#     """Text-only slash command for chatting with Hu Tao."""
 
-    # Defer the response because LLM inference can take time.
-    await interaction.response.defer(thinking=True)
+#     # Defer the response because LLM inference can take time.
+#     await interaction.response.defer(thinking=True)
 
-    # Create a Context so the existing send_response helper can be reused.
-    ctx = commands.Context.from_interaction(interaction)
+#     # Create a Context so the existing send_response helper can be reused.
+#     ctx = commands.Context.from_interaction(interaction)
 
-    try:
-        async with llm_semaphore:
-            answer = await asyncio.to_thread(
-                chatbot_answer, prompt, interaction.user.id, []
-            )
+#     try:
+#         async with llm_semaphore:
+#             answer = await asyncio.to_thread(
+#                 chatbot_answer, prompt, interaction.user.id, []
+#             )
 
-        await send_response(ctx, answer)
+#         await send_response(ctx, answer)
 
-    except Exception as e:
-        log_command_error(ctx, e)
+#     except Exception as e:
+#         log_command_error(ctx, e)
 
-        await interaction.followup.send(
-            "Something went wrong while processing your request.", ephemeral=True
-        )
+#         await interaction.followup.send(
+#             "Something went wrong while processing your request.", ephemeral=True
+#         )
